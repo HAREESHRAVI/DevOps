@@ -1,0 +1,30 @@
+  name: Hello Actions
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  greet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Say hello
+        run: echo "Hello from GitHub Actions!"
+
+      - name: Who and where am I?
+        run: |
+          echo "Repo:   ${{ github.repository }}"
+          echo "Actor:  ${{ github.actor }}"
+          echo "Branch: ${{ github.ref_name }}"
+          echo "OS:"
+          uname -a
+
+      - name: Look at the folder BEFORE checkout
+        run: ls -la
+
+      - name: Download my code onto the runner
+        uses: actions/checkout@v4
+
+      - name: Look at the folder AFTER checkout
+        run: ls -la
