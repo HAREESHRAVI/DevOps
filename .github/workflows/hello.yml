@@ -6,7 +6,7 @@ on:
   pull_request:
 
 jobs:
-  test-and-build:
+  test:
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -30,5 +30,44 @@ jobs:
       - name: Test
         run: npm test
 
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
       - name: Build
         run: npm run build
+
+      - name: Save the build output
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 3
+
+  inspect:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Folder before download
+        run: ls -la
+
+      - name: Download the build output
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: downloaded-dist
+
+      - name: Folder after download
+        run: ls -laR downloaded-dist
