@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -56,18 +59,32 @@ jobs:
           path: dist
           retention-days: 3
 
-  inspect:
+  deploy:
     needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Folder before download
-        run: ls -la
-
-      - name: Download the build output
+      - name: Get the build output
         uses: actions/download-artifact@v4
         with:
           name: dist
-          path: downloaded-dist
+          path: dist
 
-      - name: Folder after download
-        run: ls -laR downloaded-dist
+      - name: Package it for Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
