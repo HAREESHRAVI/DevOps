@@ -1,30 +1,31 @@
-name: Hello Actions
+name: CI
 
 on:
   push:
     branches: [main]
-  workflow_dispatch:
+  pull_request:
 
 jobs:
-  greet:
+  test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Say hello
-        run: echo "Hello from GitHub Actions!"
-
-      - name: Who and where am I?
-        run: |
-          echo "Repo:   ${{ github.repository }}"
-          echo "Actor:  ${{ github.actor }}"
-          echo "Branch: ${{ github.ref_name }}"
-          echo "OS:"
-          uname -a
-
-      - name: Look at the folder BEFORE checkout
-        run: ls -la
-
-      - name: Download my code onto the runner
+      - name: Get the code
         uses: actions/checkout@v4
 
-      - name: Look at the folder AFTER checkout
-        run: ls -la
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build
+        run: npm run build
